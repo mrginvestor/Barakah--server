@@ -158,6 +158,7 @@ SIO Coimbatore`;
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <title>${EMAIL_SUBJECT}</title>
   </head>
   <body style="margin:0;padding:0;background-color:#f1f5f9;color:#1e293b;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.6;">
@@ -362,6 +363,7 @@ Website: https://halalwealth.finance`;
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <title>${REMINDER_EMAIL_SUBJECT}</title>
   </head>
   <body style="margin:0;padding:0;background-color:#f1f5f9;color:#1e293b;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.6;">
@@ -534,6 +536,7 @@ SOLIDARITY TAMIL NADU`;
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <title>${ACKNOWLEDGEMENT_EMAIL_SUBJECT}</title>
   </head>
   <body style="margin:0;padding:0;background-color:#f1f5f9;color:#1e293b;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.6;">
@@ -1163,7 +1166,7 @@ function createInvestorMissionEmailService({
             to: cleanTestRecipient,
             subject: 'Diagnostic Test | Investor Mission 2026 Resend API',
             text: `Assalamu Alaikum,\n\nThis is an automated diagnostic test verifying that the Investor Mission 2026 Resend HTTPS email delivery service (Port 443) is working correctly.\n\nTimestamp: ${new Date().toISOString()}\nSender: ${fromName} <${fromAddress}>\nRecipient: ${cleanTestRecipient}\n\nJazakAllahu Khairan,\nSIO Coimbatore`,
-            html: `<div style="font-family:sans-serif;padding:20px;color:#053726;"><h2 style="color:#053726;">Investor Mission 2026 Email Diagnostic</h2><p>This automated test confirms that the <strong>Resend HTTPS API over Port 443</strong> is operating and accepted this email for delivery.</p><p style="color:#64748b;font-size:13px;">Timestamp: ${new Date().toISOString()}</p></div>`,
+            html: `<div style="font-family:'Plus Jakarta Sans',sans-serif;padding:20px;color:#053726;"><h2 style="color:#053726;">Investor Mission 2026 Email Diagnostic</h2><p>This automated test confirms that the <strong>Resend HTTPS API over Port 443</strong> is operating and accepted this email for delivery.</p><p style="color:#64748b;font-size:13px;">Timestamp: ${new Date().toISOString()}</p></div>`,
           });
           testEmailStatus = 'ACCEPTED';
           testEmailId = testRes?.id || testRes?.info?.messageId;

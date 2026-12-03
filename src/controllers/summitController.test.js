@@ -13,6 +13,9 @@ const {
   getNextSmallSummitRegistrationId,
   evaluateCombinedApproval,
   resendAcknowledgementEmail,
+  exportRegistrationsCsv,
+  buildAdminSummitFilter,
+  csvCell,
 } = require('./summitController');
 const investorMissionEmailService = require('../services/investorMissionEmailService');
 const SmallSummitRegistration = require('../models/SmallSummitRegistration');
@@ -1319,6 +1322,258 @@ test('rejectSummitPayment blocks rejecting an already confirmed and paid partici
     SmallSummitRegistration.findOne = origFindOne;
   }
 });
+
+test('csvCell escapes commas, quotes, line breaks, and neutralizes formula injection', () => {
+  assert.strictEqual(csvCell('Plain Value'), '"Plain Value"');
+  assert.strictEqual(csvCell('Line1,\n"Quoted"'), '"Line1,\n""Quoted"""');
+  assert.strictEqual(csvCell('=SUM(A1:A2)'), '"\'=SUM(A1:A2)"');
+  assert.strictEqual(csvCell('+91 9876543210'), '"\'+91 9876543210"');
+  assert.strictEqual(csvCell('-100'), '"\'-100"');
+  assert.strictEqual(csvCell('@cmd'), '"\'@cmd"');
+  assert.strictEqual(csvCell('  =1+1'), '"\'  =1+1"');
+});
+
+test('exportRegistrationsCsv exports all Investor Mission registration states with UTF-8 BOM, escaping, and security exclusions', async () => {
+  const origFind = SmallSummitRegistration.find;
+  let capturedFilter = null;
+  let capturedSelect = null;
+
+  const mockRegistrations = [
+    {
+      registrationId: 'SS26-00001',
+      fullName: 'Confirmed Online User',
+      email: 'confirmed@example.com',
+      countryCode: '+91',
+      mobileNumber: '9876543210',
+      state: 'Tamil Nadu',
+      district: 'Coimbatore',
+      city: 'Ramanathapuram',
+      occupation: 'Entrepreneur',
+      organization: 'Crescent, "Ventures"',
+      sessionExpectations: 'Learn halal\ninvesting & screening',
+      paymentMethod: 'ONLINE',
+      paymentAmount: 500,
+      upiTransactionId: '412345678901',
+      paymentDate: new Date('2026-12-01T10:00:00.000Z'),
+      registrationApproved: true,
+      paymentApproved: true,
+      registrationStatus: 'CONFIRMED',
+      paymentStatus: 'PAID',
+      status: 'Checked-In',
+      createdAt: new Date('2026-11-30T08:30:00.000Z'),
+      confirmationEmailStatus: 'SENT',
+      attendanceStatus: 'CHECKED_IN',
+      paymentScreenshot: 'secret-receipt.jpg',
+      paymentScreenshotData: Buffer.from('SECRET_BINARY_DATA'),
+      checkInToken: 'secret-raw-token',
+    },
+    {
+      registrationId: 'SS26-00002',
+      fullName: '=HYPERLINK("http://evil.example","Pending")',
+      email: 'pending@example.com',
+      countryCode: '+91',
+      mobileNumber: '9876543211',
+      state: 'Kerala',
+      district: 'Palakkad',
+      city: 'Palakkad',
+      occupation: 'Other',
+      otherOccupation: 'Chartered Accountant',
+      organization: '@FormulaOrg',
+      sessionExpectations: 'Understand Zakat & mutual funds',
+      paymentMethod: 'ONLINE',
+      registrationFee: 500,
+      upiTransactionId: '412345678902',
+      paymentDate: new Date('2026-12-01T11:00:00.000Z'),
+      registrationApproved: false,
+      paymentApproved: false,
+      registrationStatus: 'PENDING_APPROVAL',
+      paymentStatus: 'PENDING_VERIFICATION',
+      status: 'Pending',
+      createdAt: new Date('2026-12-01T09:00:00.000Z'),
+      confirmationEmailStatus: 'NOT_SENT',
+      attendanceStatus: 'NOT_CHECKED_IN',
+    },
+    {
+      registrationId: 'SS26-00003',
+      fullName: 'Offline Participant',
+      email: 'offline@example.com',
+      countryCode: '+91',
+      mobileNumber: '9876543212',
+      state: 'Tamil Nadu',
+      district: 'Chennai',
+      city: 'Anna Nagar',
+      occupation: 'Investor',
+      organization: '-MinusCorp',
+      sessionExpectations: 'Portfolio audit',
+      paymentMethod: 'OFFLINE',
+      paymentAmount: 500,
+      offlinePaymentDate: new Date('2026-12-02T09:00:00.000Z'),
+      registrationApproved: false,
+      paymentApproved: false,
+      registrationStatus: 'PENDING_APPROVAL',
+      paymentStatus: 'PENDING_OFFLINE_PAYMENT',
+      status: 'Pending',
+      createdAt: new Date('2026-12-02T07:00:00.000Z'),
+      confirmationEmailSent: false,
+      attendanceStatus: 'NOT_CHECKED_IN',
+    },
+    {
+      registrationId: 'SS26-00004',
+      fullName: 'Rejected User',
+      email: 'rejected@example.com',
+      countryCode: '+91',
+      mobileNumber: '9876543213',
+      state: 'Karnataka',
+      district: 'Bengaluru',
+      city: 'Bengaluru',
+      occupation: 'Student',
+      organization: '',
+      sessionExpectations: 'Basic awareness',
+      paymentMethod: 'ONLINE',
+      paymentAmount: 500,
+      upiTransactionId: '412345678904',
+      registrationApproved: false,
+      paymentApproved: false,
+      registrationStatus: 'REJECTED',
+      paymentStatus: 'REJECTED',
+      status: 'Rejected',
+      createdAt: new Date('2026-12-02T12:00:00.000Z'),
+      confirmationEmailStatus: 'NOT_SENT',
+      attendanceStatus: 'NOT_CHECKED_IN',
+    },
+  ];
+
+  SmallSummitRegistration.find = (filter) => {
+    capturedFilter = filter;
+    return {
+      select: (sel) => {
+        capturedSelect = sel;
+        return {
+          sort: () => ({
+            lean: async () => mockRegistrations,
+          }),
+        };
+      },
+    };
+  };
+
+  const headers = {};
+  let sentBody = '';
+  const req = {
+    query: {},
+    admin: { username: 'SIO Coimbatore', role: 'INVESTOR_MISSION_ADMIN', allowedEvents: ['INVESTOR_MISSION_2026'] },
+  };
+  const res = {
+    setHeader: (k, v) => { headers[k] = v; },
+    send: (body) => { sentBody = body; return res; },
+    status: () => ({ json: () => {} }),
+  };
+
+  try {
+    await exportRegistrationsCsv(req, res);
+
+    assert.deepStrictEqual(capturedFilter, {});
+    assert.match(capturedSelect, /-paymentScreenshotData/);
+    assert.match(capturedSelect, /-paymentScreenshot\b/);
+    assert.match(capturedSelect, /-checkInTokenHash/);
+
+    assert.strictEqual(headers['Content-Type'], 'text/csv; charset=utf-8');
+    assert.strictEqual(headers['Cache-Control'], 'no-store');
+    assert.match(headers['Content-Disposition'], /^attachment; filename="Investor_Mission_2026_Registrants_\d{4}-\d{2}-\d{2}\.csv"$/);
+
+    assert.strictEqual(sentBody.startsWith('\uFEFF'), true, 'CSV must begin with UTF-8 BOM');
+    const csvWithoutBom = sentBody.slice(1);
+
+    assert.match(csvWithoutBom, /^"Registration ID","Full Name","Email","Phone Number",.*"Attendance \/ Check-in Status"\r\n/);
+    assert.match(csvWithoutBom, /"SS26-00001","Confirmed Online User"/);
+    assert.match(csvWithoutBom, /"Crescent, ""Ventures"""/);
+    assert.match(csvWithoutBom, /"Learn halal\ninvesting & screening"/);
+    assert.match(csvWithoutBom, /"'=HYPERLINK\(""http:\/\/evil\.example"",""Pending""\)"/);
+    assert.match(csvWithoutBom, /"'@FormulaOrg"/);
+    assert.match(csvWithoutBom, /"'-MinusCorp"/);
+    assert.match(csvWithoutBom, /"Other \(Chartered Accountant\)"/);
+    assert.match(csvWithoutBom, /"SS26-00003","Offline Participant".*"OFFLINE","500","","2026-12-02T09:00:00\.000Z","PENDING","PENDING_OFFLINE_PAYMENT","PENDING"/);
+    assert.match(csvWithoutBom, /"SS26-00004","Rejected User".*"REJECTED","REJECTED","REJECTED"/);
+
+    // Sensitive fields must never appear
+    assert.strictEqual(csvWithoutBom.includes('secret-receipt.jpg'), false);
+    assert.strictEqual(csvWithoutBom.includes('SECRET_BINARY_DATA'), false);
+    assert.strictEqual(csvWithoutBom.includes('secret-raw-token'), false);
+  } finally {
+    SmallSummitRegistration.find = origFind;
+  }
+});
+
+test('exportRegistrationsCsv respects active filter and search query and enforces admin authorization', async () => {
+  const origFind = SmallSummitRegistration.find;
+  let capturedFilter = null;
+
+  SmallSummitRegistration.find = (filter) => {
+    capturedFilter = filter;
+    return {
+      select: () => ({
+        sort: () => ({
+          lean: async () => [],
+        }),
+      }),
+    };
+  };
+
+  try {
+    // 1. Forbidden for non-Investor-Mission / non-admin roles
+    let forbiddenStatus = 0;
+    let forbiddenBody = null;
+    await exportRegistrationsCsv(
+      { query: {}, admin: { role: 'ROLE_USER' } },
+      {
+        status: (code) => {
+          forbiddenStatus = code;
+          return { json: (data) => { forbiddenBody = data; } };
+        },
+      }
+    );
+    assert.strictEqual(forbiddenStatus, 403);
+    assert.strictEqual(forbiddenBody.success, false);
+
+    // 2. Forbidden if allowedEvents explicitly excludes INVESTOR_MISSION_2026
+    forbiddenStatus = 0;
+    await exportRegistrationsCsv(
+      { query: {}, admin: { role: 'INVESTOR_MISSION_ADMIN', allowedEvents: ['OTHER_EVENT'] } },
+      {
+        status: (code) => {
+          forbiddenStatus = code;
+          return { json: () => {} };
+        },
+      }
+    );
+    assert.strictEqual(forbiddenStatus, 403);
+
+    // 3. Respects active filter and search query
+    const headers = {};
+    let body = '';
+    await exportRegistrationsCsv(
+      {
+        query: { filter: 'CONFIRMED', query: '+91 98765' },
+        admin: { role: 'ROLE_ADMIN', email: 'admin@halalwealth.finance' },
+      },
+      {
+        setHeader: (k, v) => { headers[k] = v; },
+        send: (b) => { body = b; },
+      }
+    );
+
+    assert.ok(Array.isArray(capturedFilter.$and), 'Should combine CONFIRMED and search criteria via $and');
+    assert.strictEqual(body.startsWith('\uFEFF"Registration ID"'), true);
+
+    // Direct check on buildAdminSummitFilter with special regex characters
+    const offlineFilter = buildAdminSummitFilter({ filter: 'OFFLINE', query: 'a.b+c' });
+    assert.strictEqual(offlineFilter.paymentMethod, 'OFFLINE');
+    assert.ok(Array.isArray(offlineFilter.$or));
+  } finally {
+    SmallSummitRegistration.find = origFind;
+  }
+});
+
 
 
 

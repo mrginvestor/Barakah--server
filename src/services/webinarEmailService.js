@@ -135,7 +135,7 @@ Halal Wealth Webinar Team`;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Webinar Registration Confirmation</title>
   </head>
-  <body style="margin:0;padding:0;background-color:#f3f6f8;color:#243746;font-family:Arial,Helvetica,sans-serif;">
+  <body style="margin:0;padding:0;background-color:#f3f6f8;color:#243746;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;background-color:#f3f6f8;width:100%;">
       <tr>
         <td align="center" style="padding:32px 16px;">
@@ -227,7 +227,7 @@ Halal Wealth Webinar Team`;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Important Update: Halal Wealth Webinar Postponed to 18 October 2026</title>
   </head>
-  <body style="margin:0;padding:0;background-color:#f5f7f8;color:#243746;font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased;">
+  <body style="margin:0;padding:0;background-color:#f5f7f8;color:#243746;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased;">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;background-color:#f5f7f8;width:100%;">
       <tr>
         <td align="center" style="padding:32px 16px;">
@@ -344,7 +344,7 @@ Halal Wealth Webinar`;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Your Zoom Joining Link – Halal Wealth Webinar | 18 October 2026</title>
   </head>
-  <body style="margin:0;padding:0;background-color:#f5f7f8;color:#243746;font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased;">
+  <body style="margin:0;padding:0;background-color:#f5f7f8;color:#243746;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased;">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;background-color:#f5f7f8;width:100%;">
       <tr>
         <td align="center" style="padding:32px 16px;">
@@ -428,7 +428,7 @@ See you in a while, Insha'Allah!`;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Webinar Starting in One Hour | Halal Trade, Investments &amp; Generational Wealth</title>
   </head>
-  <body style="margin:0;padding:0;background-color:#f5f7f8;color:#243746;font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased;">
+  <body style="margin:0;padding:0;background-color:#f5f7f8;color:#243746;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased;">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;background-color:#f5f7f8;width:100%;">
       <tr>
         <td align="center" style="padding:32px 16px;">
@@ -513,7 +513,7 @@ function buildFeedbackEmail(configOrName = {}, possibleName = '', posterAttachme
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${escapeHtml(subject)}</title>
   </head>
-  <body style="margin:0;padding:0;background-color:#f5f7f8;color:#243746;font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased;">
+  <body style="margin:0;padding:0;background-color:#f5f7f8;color:#243746;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased;">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;background-color:#f5f7f8;width:100%;">
       <tr>
         <td align="center" style="padding:32px 16px;">
@@ -616,7 +616,7 @@ Halal Wealth Team`;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${escapeHtml(subject)}</title>
   </head>
-  <body style="margin:0;padding:0;background-color:#f5f7f8;color:#243746;font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased;">
+  <body style="margin:0;padding:0;background-color:#f5f7f8;color:#243746;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased;">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;background-color:#f5f7f8;width:100%;">
       <tr>
         <td align="center" style="padding:32px 16px;">
@@ -704,7 +704,7 @@ Halal Wealth Team`;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Reminder: Your Halal Wealth Webinar Is Tomorrow!</title>
   </head>
-  <body style="margin:0;padding:0;background-color:#f5f7f8;color:#243746;font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased;">
+  <body style="margin:0;padding:0;background-color:#f5f7f8;color:#243746;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased;">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;background-color:#f5f7f8;width:100%;">
       <tr>
         <td align="center" style="padding:32px 16px;">
@@ -829,7 +829,7 @@ Halal Wealth Team`;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${escapeHtml(subject)}</title>
   </head>
-  <body style="margin:0;padding:0;background-color:#f5f7f8;color:#243746;font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased;">
+  <body style="margin:0;padding:0;background-color:#f5f7f8;color:#243746;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased;">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;background-color:#f5f7f8;width:100%;">
       <tr>
         <td align="center" style="padding:32px 16px;">
@@ -927,7 +927,7 @@ function buildCustomEmail({ subject, message, recipientName, posterAttachmentPat
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${safeSubject}</title>
   </head>
-  <body style="margin:0;padding:0;background-color:#f5f7f8;color:#243746;font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased;">
+  <body style="margin:0;padding:0;background-color:#f5f7f8;color:#243746;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased;">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;background-color:#f5f7f8;width:100%;">
       <tr>
         <td align="center" style="padding:32px 16px;">

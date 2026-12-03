@@ -28,6 +28,8 @@ test('protects every registration read and check-in route at the HTTP boundary',
     const paths = [
       '/api/admin/session',
       '/api/admin/registrations',
+      '/api/admin/registrations/export',
+      '/api/admin/investor-mission/registrations/export',
       '/api/admin/registrations/send-starting-reminder',
       '/api/admin/campaigns/feedback/preview',
       '/api/admin/campaigns/feedback/send',
@@ -50,6 +52,11 @@ test('protects every registration read and check-in route at the HTTP boundary',
     });
     assert.equal(forbidden.status, 403);
 
+    const forbiddenImExport = await fetch(`${baseUrl}/api/admin/investor-mission/registrations/export`, {
+      headers: { Authorization: `Bearer ${userToken}` },
+    });
+    assert.equal(forbiddenImExport.status, 403);
+
     // Verify INVESTOR_MISSION_ADMIN access boundary
     const imAdminToken = jwt.sign(
       { username: 'SIO Coimbatore', displayName: 'SIO Coimbatore', role: 'INVESTOR_MISSION_ADMIN', allowedEvents: ['INVESTOR_MISSION_2026'] },
@@ -69,6 +76,7 @@ test('protects every registration read and check-in route at the HTTP boundary',
     // 2. IM Admin is forbidden (403) from accessing Main Summit / Webinar registrations & campaigns
     const forbiddenPathsForIM = [
       { path: '/api/admin/registrations', method: 'GET' },
+      { path: '/api/admin/registrations/export', method: 'GET' },
       { path: '/api/admin/webinars', method: 'GET' },
       { path: '/api/admin/campaigns/feedback/preview', method: 'GET' },
       { path: '/api/admin/email/diagnostic', method: 'GET' },

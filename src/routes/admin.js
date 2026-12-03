@@ -18,6 +18,7 @@ const {
   checkInParticipant,
   getAttendanceStats,
   exportAttendanceCsv,
+  exportRegistrationsCsv,
   resendConfirmationEmail,
   resendAcknowledgementEmail,
   getInvestorMissionEmailDiagnostic,
@@ -54,6 +55,7 @@ router.post('/investor-mission/change-password', requireInvestorMissionAdmin, au
 // INVESTOR MISSION 2026 EVENT OPERATIONS (ROLE_ADMIN & INVESTOR_MISSION_ADMIN)
 // ============================================================================
 router.get('/investor-mission/stats', requireInvestorMissionAdmin, getAdminSummitStats);
+router.get('/investor-mission/registrations/export', requireInvestorMissionAdmin, exportRegistrationsCsv);
 router.get('/investor-mission/registrations', requireInvestorMissionAdmin, getAdminSummitRegistrations);
 router.get('/investor-mission/receipt/:registrationId', requireInvestorMissionAdmin, getPaymentReceiptFile);
 router.post('/investor-mission/registrations/:registrationId/approve-registration', requireInvestorMissionAdmin, approveSummitRegistration);
@@ -77,6 +79,7 @@ router.get('/investor-mission/attendance/export', requireInvestorMissionAdmin, e
 router.get('/dec-summit/email-diagnostic', requireInvestorMissionAdmin, getInvestorMissionEmailDiagnostic);
 router.post('/dec-summit/email-diagnostic', requireInvestorMissionAdmin, getInvestorMissionEmailDiagnostic);
 router.get('/dec-summit/stats', requireInvestorMissionAdmin, getAdminSummitStats);
+router.get('/dec-summit/registrations/export', requireInvestorMissionAdmin, exportRegistrationsCsv);
 router.get('/dec-summit/registrations', requireInvestorMissionAdmin, getAdminSummitRegistrations);
 router.get('/dec-summit/receipt/:registrationId', requireInvestorMissionAdmin, getPaymentReceiptFile);
 router.post('/dec-summit/registrations/:registrationId/approve-registration', requireInvestorMissionAdmin, approveSummitRegistration);
@@ -96,6 +99,7 @@ router.get('/dec-summit/attendance/export', requireInvestorMissionAdmin, exportA
 
 // Backward-compatibility aliases for /small-summit/*
 router.get('/small-summit/stats', requireInvestorMissionAdmin, getAdminSummitStats);
+router.get('/small-summit/registrations/export', requireInvestorMissionAdmin, exportRegistrationsCsv);
 router.get('/small-summit/registrations', requireInvestorMissionAdmin, getAdminSummitRegistrations);
 router.get('/small-summit/receipt/:registrationId', requireInvestorMissionAdmin, getPaymentReceiptFile);
 router.post('/small-summit/registrations/:registrationId/approve-registration', requireInvestorMissionAdmin, approveSummitRegistration);
@@ -115,6 +119,7 @@ router.get('/small-summit/attendance/export', requireInvestorMissionAdmin, expor
 
 // Backward-compatibility aliases for /summit/*
 router.get('/summit/stats', requireInvestorMissionAdmin, getAdminSummitStats);
+router.get('/summit/registrations/export', requireInvestorMissionAdmin, exportRegistrationsCsv);
 router.get('/summit/registrations', requireInvestorMissionAdmin, getAdminSummitRegistrations);
 router.get('/summit/receipt/:registrationId', requireInvestorMissionAdmin, getPaymentReceiptFile);
 router.post('/summit/registrations/:registrationId/approve-registration', requireInvestorMissionAdmin, approveSummitRegistration);

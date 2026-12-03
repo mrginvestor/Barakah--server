@@ -697,6 +697,80 @@ async function submitSummitPaymentProof(req, res) {
   }
 }
 
+function escapeRegex(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * Shared filter builder for Investor Mission 2026 admin list & CSV export endpoints.
+ */
+function buildAdminSummitFilter({ status, paymentStatus, filter: filterType, query } = {}) {
+  const filter = {};
+
+  if (filterType === 'ONLINE') {
+    filter.paymentMethod = 'ONLINE';
+  } else if (filterType === 'OFFLINE') {
+    filter.paymentMethod = 'OFFLINE';
+  } else if (filterType === 'PENDING_VERIFICATION') {
+    filter.paymentStatus = 'PENDING_VERIFICATION';
+  } else if (filterType === 'CONFIRMED') {
+    filter.$or = [
+      { registrationStatus: 'CONFIRMED', paymentStatus: 'PAID' },
+      { registrationApproved: true, paymentApproved: true },
+      { status: 'Confirmed', paymentStatus: 'PAID' },
+    ];
+  } else if (filterType === 'REJECTED') {
+    filter.$or = [
+      { registrationStatus: 'REJECTED' },
+      { paymentStatus: 'REJECTED' },
+      { status: 'Rejected' },
+    ];
+  } else if (filterType === 'PENDING') {
+    filter.$or = [
+      { registrationApproved: false },
+      { paymentApproved: false },
+      { registrationStatus: { $in: ['PENDING_APPROVAL', 'PENDING_PAYMENT'] } },
+    ];
+    filter.status = { $nin: ['Rejected'] };
+    filter.paymentStatus = { $nin: ['REJECTED'] };
+  } else {
+    if (status) filter.status = status;
+    if (paymentStatus) filter.paymentStatus = paymentStatus;
+  }
+
+  if (query && String(query).trim()) {
+    const regex = new RegExp(escapeRegex(String(query).trim()), 'i');
+    const searchCriteria = [
+      { registrationId: regex },
+      { fullName: regex },
+      { name: regex },
+      { email: regex },
+      { mobileNumber: regex },
+      { phone: regex },
+      { whatsappNumber: regex },
+      { upiTransactionId: regex },
+      { city: regex },
+      { district: regex },
+      { state: regex },
+      { occupation: regex },
+      { otherOccupation: regex },
+      { organization: regex },
+      { sessionExpectations: regex },
+      { adminVerificationNotes: regex },
+      { adminNotes: regex },
+    ];
+
+    if (filter.$or) {
+      filter.$and = [{ $or: filter.$or }, { $or: searchCriteria }];
+      delete filter.$or;
+    } else {
+      filter.$or = searchCriteria;
+    }
+  }
+
+  return filter;
+}
+
 /**
  * GET /api/admin/summit/registrations and /api/admin/dec-summit/registrations
  * Admin list endpoint supporting dedicated filters:
@@ -710,68 +784,7 @@ async function submitSummitPaymentProof(req, res) {
  */
 async function getAdminSummitRegistrations(req, res) {
   try {
-    const { status, paymentStatus, filter: filterType, query } = req.query;
-    const filter = {};
-
-    // Specific filter types requested
-    if (filterType === 'ONLINE') {
-      filter.paymentMethod = 'ONLINE';
-    } else if (filterType === 'OFFLINE') {
-      filter.paymentMethod = 'OFFLINE';
-    } else if (filterType === 'PENDING_VERIFICATION') {
-      filter.paymentStatus = 'PENDING_VERIFICATION';
-    } else if (filterType === 'CONFIRMED') {
-      filter.$or = [
-        { registrationStatus: 'CONFIRMED', paymentStatus: 'PAID' },
-        { registrationApproved: true, paymentApproved: true },
-        { status: 'Confirmed', paymentStatus: 'PAID' },
-      ];
-    } else if (filterType === 'REJECTED') {
-      filter.$or = [
-        { registrationStatus: 'REJECTED' },
-        { paymentStatus: 'REJECTED' },
-        { status: 'Rejected' },
-      ];
-    } else if (filterType === 'PENDING') {
-      filter.$or = [
-        { registrationApproved: false },
-        { paymentApproved: false },
-        { registrationStatus: { $in: ['PENDING_APPROVAL', 'PENDING_PAYMENT'] } },
-      ];
-      filter.status = { $nin: ['Rejected'] };
-      filter.paymentStatus = { $nin: ['REJECTED'] };
-    } else {
-      if (status) filter.status = status;
-      if (paymentStatus) filter.paymentStatus = paymentStatus;
-    }
-
-    if (query) {
-      const regex = new RegExp(String(query).trim(), 'i');
-      const searchCriteria = [
-        { registrationId: regex },
-        { fullName: regex },
-        { name: regex },
-        { email: regex },
-        { mobileNumber: regex },
-        { phone: regex },
-        { upiTransactionId: regex },
-        { city: regex },
-        { district: regex },
-        { state: regex },
-        { occupation: regex },
-        { otherOccupation: regex },
-        { organization: regex },
-        { sessionExpectations: regex },
-        { adminVerificationNotes: regex },
-      ];
-
-      if (filter.$or) {
-        filter.$and = [{ $or: filter.$or }, { $or: searchCriteria }];
-        delete filter.$or;
-      } else {
-        filter.$or = searchCriteria;
-      }
-    }
+    const filter = buildAdminSummitFilter(req.query);
 
     const registrations = await SummitRegistration.find(filter)
       .select('-paymentScreenshotData')
@@ -1515,8 +1528,9 @@ function renderVerificationHtml({
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Investor Mission 2026 – Check-In Verification</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    body { margin: 0; padding: 20px; background: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1e293b; display: flex; justify-content: center; align-items: center; min-height: 90vh; }
+    body { margin: 0; padding: 20px; background: #f1f5f9; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1e293b; display: flex; justify-content: center; align-items: center; min-height: 90vh; }
     .card { background: #fff; max-width: 440px; width: 100%; border-radius: 16px; box-shadow: 0 10px 25px rgba(5,55,38,0.1); overflow: hidden; border: 1px solid #e2e8f0; text-align: center; }
     .header { background: #053726; color: #fff; padding: 24px 20px; }
     .header h1 { margin: 0 0 4px; font-size: 18px; letter-spacing: 1px; color: #80df35; text-transform: uppercase; }
@@ -1764,6 +1778,168 @@ async function getAttendanceStats(req, res) {
   }
 }
 
+const INVESTOR_MISSION_CSV_HEADERS = [
+  'Registration ID',
+  'Full Name',
+  'Email',
+  'Phone Number',
+  'State',
+  'District',
+  'City',
+  'Occupation',
+  'Organization',
+  'Session Expectations',
+  'Payment Method',
+  'Registration Fee',
+  'UPI Transaction ID / UTR',
+  'Payment Date',
+  'Registration Approval Status',
+  'Payment Approval Status',
+  'Seat Confirmation Status',
+  'Registration Date',
+  'Confirmation Email Status',
+  'Attendance / Check-in Status',
+];
+
+function csvCell(value) {
+  let text = value instanceof Date ? value.toISOString() : value == null ? '' : String(value);
+  if (/^[\t\r\n ]*[=+\-@]/.test(text)) {
+    text = `'${text}`;
+  }
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+function formatCsvDate(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toISOString();
+}
+
+function formatPhoneForCsv(reg = {}) {
+  const rawMobile = String(reg.mobileNumber || reg.phone || reg.whatsappNumber || '').trim();
+  if (!rawMobile) return '';
+  if (rawMobile.startsWith('+')) return rawMobile;
+  const countryCode = String(reg.countryCode || '+91').trim();
+  return countryCode ? `${countryCode} ${rawMobile}` : rawMobile;
+}
+
+function formatRegistrationApprovalStatus(reg = {}) {
+  if (reg.registrationStatus === 'REJECTED' || reg.status === 'Rejected') return 'REJECTED';
+  if (reg.registrationApproved || reg.registrationStatus === 'CONFIRMED') return 'APPROVED';
+  return 'PENDING';
+}
+
+function formatPaymentApprovalStatus(reg = {}) {
+  if (reg.paymentApproved || reg.paymentStatus === 'PAID') return 'APPROVED';
+  if (reg.paymentStatus === 'REJECTED') return 'REJECTED';
+  if (reg.paymentStatus === 'PENDING_VERIFICATION') return 'PENDING_VERIFICATION';
+  if (reg.paymentStatus === 'PENDING_OFFLINE_PAYMENT' || (reg.paymentMethod === 'OFFLINE' && !reg.paymentApproved)) {
+    return 'PENDING_OFFLINE_PAYMENT';
+  }
+  return reg.paymentStatus || 'PENDING';
+}
+
+function formatSeatConfirmationStatus(reg = {}) {
+  const isConfirmed =
+    (reg.registrationApproved && reg.paymentApproved) ||
+    (reg.registrationStatus === 'CONFIRMED' && reg.paymentStatus === 'PAID') ||
+    (reg.status === 'Confirmed' && reg.paymentStatus === 'PAID') ||
+    reg.status === 'Checked-In';
+  if (isConfirmed) return 'CONFIRMED';
+  if (reg.registrationStatus === 'REJECTED' || reg.paymentStatus === 'REJECTED' || reg.status === 'Rejected') {
+    return 'REJECTED';
+  }
+  return 'PENDING';
+}
+
+function formatInvestorMissionCsvRow(reg = {}) {
+  const isOffline = reg.paymentMethod === 'OFFLINE';
+  const occupation = reg.occupation === 'Other' && reg.otherOccupation
+    ? `Other (${reg.otherOccupation})`
+    : (reg.occupation || reg.currentProfession || '');
+  const paymentDate = isOffline
+    ? (reg.offlinePaymentDate || reg.paymentDate || reg.paymentVerifiedAt)
+    : (reg.paymentDate || reg.paymentVerifiedAt);
+
+  return [
+    reg.registrationId || '',
+    reg.fullName || reg.name || '',
+    reg.email || '',
+    formatPhoneForCsv(reg),
+    reg.state || '',
+    reg.district || '',
+    reg.city || '',
+    occupation,
+    reg.organization || reg.companyName || '',
+    reg.sessionExpectations || '',
+    reg.paymentMethod || 'ONLINE',
+    reg.paymentAmount ?? reg.registrationFee ?? SUMMIT_CONFIG.registrationFee ?? 500,
+    isOffline ? '' : (reg.upiTransactionId || ''),
+    formatCsvDate(paymentDate),
+    formatRegistrationApprovalStatus(reg),
+    formatPaymentApprovalStatus(reg),
+    formatSeatConfirmationStatus(reg),
+    formatCsvDate(reg.createdAt),
+    reg.confirmationEmailStatus || (reg.confirmationEmailSent ? 'SENT' : 'NOT_SENT'),
+    reg.attendanceStatus || (reg.status === 'Checked-In' ? 'CHECKED_IN' : 'NOT_CHECKED_IN'),
+  ];
+}
+
+function isAuthorizedInvestorMissionAdmin(admin) {
+  if (!admin) return false;
+  if (admin.role === 'ROLE_ADMIN') return true;
+  if (admin.role === 'INVESTOR_MISSION_ADMIN') {
+    if (Array.isArray(admin.allowedEvents) && admin.allowedEvents.length > 0) {
+      return admin.allowedEvents.includes('INVESTOR_MISSION_2026');
+    }
+    return true;
+  }
+  return false;
+}
+
+/**
+ * GET /api/admin/investor-mission/registrations/export
+ * Admin-protected: Export all (or filtered) Investor Mission 2026 participant registrations as Excel-compatible CSV.
+ */
+async function exportRegistrationsCsv(req, res) {
+  try {
+    if (!isAuthorizedInvestorMissionAdmin(req.admin)) {
+      return res.status(403).json({ success: false, message: 'Authorized Investor Mission administrator access is required.' });
+    }
+
+    const filter = buildAdminSummitFilter(req.query || {});
+    let findQuery = SummitRegistration.find(filter);
+    if (findQuery && typeof findQuery.select === 'function') {
+      findQuery = findQuery.select('-paymentScreenshotData -paymentScreenshot -paymentScreenshotUrl -checkInToken -checkInTokenHash');
+    }
+    if (findQuery && typeof findQuery.sort === 'function') {
+      findQuery = findQuery.sort({ createdAt: -1 });
+    }
+    if (findQuery && typeof findQuery.lean === 'function') {
+      findQuery = findQuery.lean();
+    }
+
+    const registrations = (await findQuery) || [];
+    const headerRow = INVESTOR_MISSION_CSV_HEADERS.map(csvCell).join(',');
+    const dataRows = registrations.map((reg) =>
+      formatInvestorMissionCsvRow(reg).map(csvCell).join(',')
+    );
+
+    // UTF-8 BOM ensures Microsoft Excel and Google Sheets open UTF-8 characters (e.g. ₹) cleanly
+    const csvContent = `\uFEFF${[headerRow, ...dataRows].join('\r\n')}`;
+    const filename = `Investor_Mission_2026_Registrants_${new Date().toISOString().slice(0, 10)}.csv`;
+
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('Cache-Control', 'no-store');
+    return res.send(csvContent);
+  } catch (error) {
+    console.error('Error exporting Investor Mission registrations CSV:', error);
+    return res.status(500).json({ success: false, message: 'Failed to export Investor Mission registrations CSV.' });
+  }
+}
+
 /**
  * GET /api/admin/investor-mission/attendance/export
  * Admin-protected: Export attendance list as CSV.
@@ -1999,6 +2175,10 @@ module.exports = {
   checkInParticipant,
   getAttendanceStats,
   exportAttendanceCsv,
+  exportRegistrationsCsv,
+  buildAdminSummitFilter,
+  csvCell,
+  formatInvestorMissionCsvRow,
   resendConfirmationEmail,
   resendAcknowledgementEmail,
   getInvestorMissionEmailDiagnostic,
