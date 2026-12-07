@@ -23,6 +23,7 @@ const {
   resendAcknowledgementEmail,
   getInvestorMissionEmailDiagnostic,
 } = require('../controllers/summitController');
+const { defaultSummitFeedbackController } = require('../controllers/summitFeedbackController');
 const { requireAdmin, requireInvestorMissionAdmin } = require('../middleware/requireAdmin');
 
 const router = express.Router();
@@ -74,6 +75,12 @@ router.post('/investor-mission/registrations/:registrationId/resend-acknowledgem
 router.post('/investor-mission/checkin', requireInvestorMissionAdmin, checkInParticipant);
 router.get('/investor-mission/attendance', requireInvestorMissionAdmin, getAttendanceStats);
 router.get('/investor-mission/attendance/export', requireInvestorMissionAdmin, exportAttendanceCsv);
+router.get('/investor-mission/feedback-greetings', requireInvestorMissionAdmin, defaultSummitFeedbackController.getOverview);
+router.post('/investor-mission/feedback-greetings/preview', requireInvestorMissionAdmin, defaultSummitFeedbackController.previewTemplate);
+router.post('/investor-mission/feedback-greetings/test-send', requireInvestorMissionAdmin, defaultSummitFeedbackController.sendTest);
+router.post('/investor-mission/feedback-greetings/send', requireInvestorMissionAdmin, defaultSummitFeedbackController.sendBulkOrSelected);
+router.post('/investor-mission/feedback-greetings/retry-failed', requireInvestorMissionAdmin, defaultSummitFeedbackController.retryFailed);
+router.post('/investor-mission/feedback-greetings/refresh-status', requireInvestorMissionAdmin, defaultSummitFeedbackController.refreshStatus);
 
 // DEC Summit Event Registrations & Multi-Step Verification Operations (Aliases)
 router.get('/dec-summit/email-diagnostic', requireInvestorMissionAdmin, getInvestorMissionEmailDiagnostic);
@@ -96,6 +103,12 @@ router.post('/dec-summit/registrations/:registrationId/resend-acknowledgement', 
 router.post('/dec-summit/checkin', requireInvestorMissionAdmin, checkInParticipant);
 router.get('/dec-summit/attendance', requireInvestorMissionAdmin, getAttendanceStats);
 router.get('/dec-summit/attendance/export', requireInvestorMissionAdmin, exportAttendanceCsv);
+router.get('/dec-summit/feedback-greetings', requireInvestorMissionAdmin, defaultSummitFeedbackController.getOverview);
+router.post('/dec-summit/feedback-greetings/preview', requireInvestorMissionAdmin, defaultSummitFeedbackController.previewTemplate);
+router.post('/dec-summit/feedback-greetings/test-send', requireInvestorMissionAdmin, defaultSummitFeedbackController.sendTest);
+router.post('/dec-summit/feedback-greetings/send', requireInvestorMissionAdmin, defaultSummitFeedbackController.sendBulkOrSelected);
+router.post('/dec-summit/feedback-greetings/retry-failed', requireInvestorMissionAdmin, defaultSummitFeedbackController.retryFailed);
+router.post('/dec-summit/feedback-greetings/refresh-status', requireInvestorMissionAdmin, defaultSummitFeedbackController.refreshStatus);
 
 // Backward-compatibility aliases for /small-summit/*
 router.get('/small-summit/stats', requireInvestorMissionAdmin, getAdminSummitStats);

@@ -30,6 +30,7 @@ test('protects every registration read and check-in route at the HTTP boundary',
       '/api/admin/registrations',
       '/api/admin/registrations/export',
       '/api/admin/investor-mission/registrations/export',
+      '/api/admin/investor-mission/feedback-greetings',
       '/api/admin/registrations/send-starting-reminder',
       '/api/admin/campaigns/feedback/preview',
       '/api/admin/campaigns/feedback/send',
@@ -56,6 +57,11 @@ test('protects every registration read and check-in route at the HTTP boundary',
       headers: { Authorization: `Bearer ${userToken}` },
     });
     assert.equal(forbiddenImExport.status, 403);
+
+    const forbiddenImFeedback = await fetch(`${baseUrl}/api/admin/investor-mission/feedback-greetings`, {
+      headers: { Authorization: `Bearer ${userToken}` },
+    });
+    assert.equal(forbiddenImFeedback.status, 403);
 
     // Verify INVESTOR_MISSION_ADMIN access boundary
     const imAdminToken = jwt.sign(
